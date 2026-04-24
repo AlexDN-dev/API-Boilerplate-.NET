@@ -1,0 +1,41 @@
+﻿CREATE TABLE [Users] (
+    [Id] UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    [Username] VARCHAR(30) NOT NULL UNIQUE,
+    [Email] VARCHAR(100) NOT NULL UNIQUE,
+    [HashPassword] NVARCHAR(MAX) NOT NULL,
+    [Role] NVARCHAR(30) NOT NULL DEFAULT ('Utilisateur'),
+    [CreatedAt] DATETIME2 NOT NULL DEFAULT (GETDATE()),
+    [UpdatedAt] DATETIME2 NULL,
+    [LastLoginAt] DATETIME2 NULL
+);
+GO
+
+CREATE TABLE [RefreshTokens] (
+    [Id] UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    [UserId] UNIQUEIDENTIFIER NOT NULL,
+    [Token] VARCHAR(255) NOT NULL,
+    [ExpiresAt] DATETIME2 NOT NULL,
+    [IsUsed] BIT NOT NULL,
+    [IsRevoked] BIT NOT NULL,
+    [ReplacedByToken] UNIQUEIDENTIFIER NULL,
+    
+    CONSTRAINT FK_RefreshTokens_Users
+    FOREIGN KEY ([UserId]) REFERENCES [Users]([Id]),
+    
+    CONSTRAINT FK_RefreshTokens_ReplacedToken
+    FOREIGN KEY ([ReplacedByToken]) REFERENCES [RefreshTokens]([Id])
+);
+GO
+
+CREATE TABLE [ResetPassword] (
+    [Id] UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
+    [UserId] UNIQUEIDENTIFIER NOT NULL,
+    [Token] VARCHAR(255) NOT NULL,
+    [IsUsed] BIT NOT NULL,
+    [CreatedAt] DATETIME2 NOT NULL DEFAULT (GETDATE()),
+    [ExpiresAt] DATETIME2 NOT NULL,
+    
+    CONSTRAINT FK_ResetPassword_Users
+    FOREIGN KEY ([UserId]) REFERENCES [Users]([Id])
+);
+GO
